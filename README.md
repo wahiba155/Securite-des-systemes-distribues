@@ -18,6 +18,19 @@ Navigateur → Angular :4200 → Inventory :8087
 
 Il n'y a ni Gateway, ni Discovery, ni Config Server. Le projet reprend l'organisation entities, repository, security, web, restclients et ui du cours.
 
+## 4. Partie 1 : Configuration de Keycloak
+
+Le realm `ecom-realm` est importable depuis `keycloak/realm-export.json`, sans secret. Il sépare le client public Angular (`ecom-client-ang`, Standard Flow avec PKCE S256), le client public pédagogique (`ecom-postman`, Direct Access Grants) et le client confidentiel (`ecom-service`, Service Account). Seul Angular autorise l'origine `http://localhost:4200` et les redirections sous cette adresse. Aucun secret n'est transmis au frontend.
+
+Keycloak 19.0.3 a été téléchargé et démarré sur l'interface locale. La console confirme la version installée et le realm importé.
+
+![Console d'administration](screenshots/01-keycloak-admin.png)
+![Realm ecom-realm](screenshots/02-keycloak-realm.png)
+
+Les clients applicatifs sont distincts. Leurs paramètres sont visibles dans les captures du [client Angular](screenshots/03b-keycloak-client-angular.png) et du [client confidentiel](screenshots/03c-keycloak-client-service.png).
+
+![Clients du realm](screenshots/03-keycloak-clients.png)
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
