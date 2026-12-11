@@ -38,6 +38,34 @@ Les clients applicatifs sont distincts. Leurs paramètres sont visibles dans les
 
 Les affectations ont été vérifiées dans la console : [user1](screenshots/06-keycloak-user1-roles.png) et [user2](screenshots/07-keycloak-user2-roles.png).
 
+Les durées ont été modifiées : Access Token de 5 à 2 minutes, inactivité SSO de 30 à 15 minutes, durée maximale SSO de 10 heures à 1 heure. La rotation du Refresh Token est activée, sans réutilisation. Ces valeurs sont conservées dans l'export.
+
+![Paramètres des tokens](screenshots/08-keycloak-tokens.png)
+![Paramètres des sessions](screenshots/09-keycloak-sessions.png)
+
+## 5. Tests d'authentification avec Postman
+
+Les requêtes ont été envoyées dans Postman Desktop, en client léger local sans compte connecté. Le point d'obtention des tokens est `POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token`, avec un corps `x-www-form-urlencoded`.
+
+| Flux | Paramètres | Résultat observé |
+| --- | --- | --- |
+| `password` | `client_id=ecom-postman`, `username`, `password`, `scope=openid profile email` | 200, Access Token, Refresh Token et ID Token |
+| `refresh_token` | `client_id=ecom-postman`, `refresh_token` | 200, nouveaux tokens |
+| `client_credentials` | `client_id=ecom-service`, `client_secret` | 200, Access Token du compte de service, sans Refresh Token |
+
+Le visualiseur local de Postman présente les tokens décodés sans leurs valeurs brutes. L'Access Token observé est signé en RS256 ; sa signature a également été vérifiée au terminal avec la clé publique JWKS. Les claims `iss`, `sub`, `iat`, `exp`, `azp`, `aud`, `scope` et `realm_access.roles` identifient l'émetteur, l'utilisateur, les dates, le client, les destinataires, les scopes et les rôles. Le Refresh Token est signé en HS256 et ne porte pas les rôles applicatifs. Son renouvellement est validé par Keycloak, pas par les microservices.
+
+![Authentification par mot de passe et décodage local des deux JWT](screenshots/10-postman-password-jwt.png)
+
+Le renouvellement et le compte de service ont été testés séparément.
+
+![Authentification par Refresh Token](screenshots/11-postman-refresh.png)
+![Authentification par Client Credentials](screenshots/12-postman-client-credentials.png)
+
+L'Access Token autorise l'accès aux API ; le Refresh Token permet d'en obtenir un nouveau ; l'ID Token décrit l'identité pour le client OIDC. Aucun token n'a été envoyé à un décodeur externe. Les scripts de visualisation sont temporaires et ne sont pas conservés dans ce dépôt.
+
+Contrôles complémentaires au terminal : `expires_in` passe bien de 300 à 120 secondes ; un Refresh Token déjà utilisé est refusé (`400 invalid_grant`). Avec une durée maximale SSO temporairement limitée à 10 secondes, Keycloak limite le Refresh Token à 10 secondes et refuse le renouvellement après 12 secondes. La durée finale a ensuite été remise à 1 heure.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
