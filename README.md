@@ -27,7 +27,7 @@ Keycloak 19.0.3 a été téléchargé et démarré sur l'interface locale. La co
 ![Console d'administration](screenshots/01-keycloak-admin.png)
 ![Realm ecom-realm](screenshots/02-keycloak-realm.png)
 
-Les clients applicatifs sont distincts. Leurs paramètres sont visibles dans les captures du [client Angular](screenshots/03b-keycloak-client-angular.png) et du [client confidentiel](screenshots/03c-keycloak-client-service.png).
+Les clients applicatifs sont distincts. Leurs paramètres sont visibles dans les captures du [client Angular](screenshots/03b-keycloak-client-angular.png), du [client confidentiel](screenshots/03c-keycloak-client-service.png) et des [redirections et origines autorisées](screenshots/03d-keycloak-redirections-origines.png).
 
 ![Clients du realm](screenshots/03-keycloak-clients.png)
 
@@ -90,7 +90,7 @@ Order Service gère `Order` (`id`, `date`, `state`, `productItems`) et `ProductI
 
 `GET /api/orders` et `GET /api/orders/{id}` nécessitent `USER`. Order applique les mêmes vérifications JWT, CORS et sessions qu'Inventory. Les contrôles ont confirmé 200 avec `user1`, 401 sans token ou avec un token invalide et 404 pour une commande absente. Un compte de vérification sans rôle applicatif a obtenu 403, puis a été supprimé.
 
-Les refus d'Order ont été capturés dans Postman : [sans authentification](screenshots/20-postman-orders-sans-token.png) et [sans rôle USER](screenshots/21-postman-orders-role-insuffisant.png).
+Les refus d'Order ont été capturés dans Postman : [sans authentification](screenshots/20-postman-orders-sans-token.png) et [sans rôle USER](screenshots/21-postman-orders-role-insuffisant.png). Les statuts affichés ont été contrôlés après chaque envoi.
 
 OpenFeign appelle Inventory pour enrichir les commandes avec les informations des produits. `FeignInterceptor` vérifie le type `JwtAuthenticationToken` et relaie le Bearer de l'utilisateur. Un cache limité à la requête évite de demander plusieurs fois le même produit : la liste des quatre commandes nécessite trois appels produits. Un contrôle réseau temporaire, qui transmettait les vraies réponses d'Inventory, a comparé l'empreinte SHA-256 du header entrant et des trois headers sortants : ils sont identiques. Aucun JWT n'est journalisé.
 
@@ -137,8 +137,61 @@ L'intercepteur fourni par `keycloak-angular` ajoute le Bearer uniquement aux req
 
 Les deux parcours utilisateur, les déconnexions et l'affichage à 390 pixels de large ont été vérifiés dans Chrome, sans erreur JavaScript. Les chargements et les erreurs des API sont affichés explicitement, sans données de remplacement.
 
+## 8. Exécution du projet
+
+Prérequis : Java 21 pour les microservices, Java 17 pour Keycloak 19.0.3, Node 20 et npm. Le Maven Wrapper télécharge Maven 3.9.9 au premier lancement. Les commandes suivantes utilisent PowerShell, depuis la racine du projet. Adapter les chemins des JDK et de Keycloak. Node 20 doit être actif dans le terminal Angular ; les scripts npm utilisent le CLI Angular 17 local, pas le CLI global.
+
+**1. Keycloak — terminal dédié, Java 17.** Télécharger la [distribution 19.0.3](https://github.com/keycloak/keycloak/releases/tag/19.0.3) hors du projet, puis importer le realm :
+
+```powershell
+$env:JAVA_HOME = 'C:\outils\jdk-17'
+$env:KEYCLOAK_HOME = 'C:\outils\keycloak-19.0.3'
+$env:KEYCLOAK_ADMIN = 'admin'
+$password = Read-Host 'Mot de passe administrateur local' -AsSecureString
+$env:KEYCLOAK_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', $password).Password
+New-Item -ItemType Directory -Force "$env:KEYCLOAK_HOME\data\import" | Out-Null
+Copy-Item .\keycloak\realm-export.json "$env:KEYCLOAK_HOME\data\import\ecom-realm.json"
+& "$env:KEYCLOAK_HOME\bin\kc.bat" start-dev --http-host=127.0.0.1 --http-port=8080 --import-realm
+```
+
+Ouvrir `http://localhost:8080/admin/`. Pour une nouvelle installation, définir les mots de passe de `user1` et `user2` dans **Users → Credentials**, avec **Temporary** désactivé. Le secret de `ecom-service` se lit dans **Clients → ecom-service → Credentials**, uniquement pour les tests manuels. Un realm déjà présent n'est pas écrasé au démarrage. L'import du fichier final a aussi été testé sur une seconde instance vierge de Keycloak 19.0.3 : clients, utilisateurs, affectations et paramètres des tokens sont correctement recréés, sans mot de passe exporté.
+
+**2. Inventory — terminal Java 21.** Attendre le démarrage de Keycloak, puis compiler les deux services et lancer Inventory :
+
+```powershell
+$env:JAVA_HOME = 'C:\outils\jdk-21'
+.\mvnw.cmd clean package
+& "$env:JAVA_HOME\bin\java.exe" -jar .\inventory-service\target\inventory-service-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev
+```
+
+**3. Order — autre terminal Java 21**, après Inventory :
+
+```powershell
+$env:JAVA_HOME = 'C:\outils\jdk-21'
+& "$env:JAVA_HOME\bin\java.exe" -jar .\order-service\target\order-service-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev
+```
+
+**4. Angular — terminal Node 20**, après les deux services :
+
+```powershell
+cd ecom-app-angular
+npm.cmd ci
+npm.cmd start
+```
+
+Ouvrir `http://localhost:4200/`. `user1` consulte les commandes ; `user2` consulte aussi les produits. Les ports sont 8080, 8087, 8088 et 4200. Les bases H2 en mémoire sont réinitialisées au redémarrage. Les consoles locales `/h2-console` utilisent `jdbc:h2:mem:products-db` et `jdbc:h2:mem:orders-db` ; omettre le profil `dev` pour les désactiver.
+
+Pour compiler le frontend : `npm.cmd run build`. Les compilations Maven et Angular réussissent. Angular signale les dépendances CommonJS de l'ancien adaptateur Keycloak et un sélecteur Bootstrap ignoré par l'optimiseur ; ces avertissements ne bloquent pas la compilation ni les parcours vérifiés. Ces versions anciennes sont conservées pour le TP, pas pour une application exposée en production.
+
+Les adaptations par rapport au dépôt du professeur restent limitées : UUID stables au lieu de `P01/P02/P03`, trois états demandés (sans `EXECUTED`), DTO pour les commandes, audience JWT vérifiée, CORS restreint et H2 réservé au profil local. Les packages utilisent `ma.enset` et `repository` plutôt que la faute `repsoitories`. Les clients OAuth2 sont séparés. Les dépendances Config, Eureka et Swagger ainsi que le composant Customers de démonstration ne sont pas ajoutés, car ils ne sont pas nécessaires à l'énoncé.
+
+## 9. Conclusion
+
+Ce TP met en pratique l'authentification centralisée, la validation des JWT et les autorisations selon les rôles. Il montre comment conserver l'identité de l'utilisateur lors d'un appel entre deux microservices, sans partager de secret avec Angular.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
 - Vidéos : [Keycloak](https://www.youtube.com/watch?v=GkdfhMiok3c), [Spring et Angular](https://www.youtube.com/watch?v=33B_nQgQaSs), [OpenFeign sécurisé](https://www.youtube.com/watch?v=YQRYMKbfJTA). Les trois transcriptions ont été lues intégralement avant le développement.
 - Dépôts complémentaires consultés : [Yousef ELHAID](https://github.com/ELHAIDYousef/spring-angular-keycloak-oauth2-oidc) et [Zouhari](https://github.com/zouharidyaeerrahmane/Securite-des-systemes-distribues-Oauth2-OIDC-Keycloak). Aucune capture ni copie intégrale de ces projets n'est utilisée. Aucune licence de redistribution n'a été trouvée dans ces dépôts ; le code de cette réalisation est écrit pour le TP.
+- Compatibilité : [Angular et Node/TypeScript](https://angular.dev/reference/versions), [dépendances de keycloak-angular 15.1.0](https://github.com/mauriciovigolo/keycloak-angular/blob/v15.1.0/projects/keycloak-angular/package.json). Les scripts Maven Wrapper générés conservent leurs notices et leur [licence Apache 2.0](.mvn/wrapper/LICENSE).
