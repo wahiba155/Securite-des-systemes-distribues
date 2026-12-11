@@ -70,6 +70,20 @@ Contrôles complémentaires au terminal : `expires_in` passe bien de 300 à 120 
 
 Inventory Service expose `GET /api/products` et `GET /api/products/{id}`. L'entité `Product` contient `id`, `name`, `price` et `quantity`. Un `CommandLineRunner` insère Computer, Printer et Smart Phone dans H2 avec des UUID stables. La récupération des trois produits et d'un produit par UUID a été vérifiée sur le service démarré.
 
+La chaîne Spring Security est sans session (`STATELESS`). Le serveur de ressources vérifie la signature, l'émetteur, l'expiration et l'audience `ecom-api`. `JwtAuthConverter` conserve les scopes et transforme `realm_access.roles` en autorités, sans préfixe `ROLE_`, comme dans le cours. Le CORS n'autorise que `http://localhost:4200`. La console H2 n'est activée que dans le profil `dev` et le serveur écoute uniquement sur la boucle locale.
+
+| API | Autorité nécessaire |
+| --- | --- |
+| `GET /api/products` | `ADMIN` |
+| `GET /api/products/{id}` | `USER` |
+
+Postman confirme la liste avec `user2` et le détail avec `user1`.
+
+![Catalogue sécurisé](screenshots/13-postman-inventory-products.png)
+![Produit par UUID](screenshots/14-postman-product-by-id.png)
+
+Les refus ont aussi été vérifiés : [401 sans token](screenshots/15-postman-sans-token.png), [401 avec un token invalide](screenshots/16-postman-token-invalide.png) et [403 pour user1 sur le catalogue](screenshots/17-postman-role-insuffisant.png). Au terminal, un produit absent donne 404, l'ID Token est refusé et une origine CORS étrangère est rejetée.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
