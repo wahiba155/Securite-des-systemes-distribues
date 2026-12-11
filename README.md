@@ -105,6 +105,10 @@ En arrêtant réellement Inventory, Order répond 503 avec un message clair, san
 
 Comme dans la solution finale de la troisième vidéo, il n'y a pas d'appel réseau au démarrage d'Order : les UUID des données initiales sont connus. Le Service Account sert ici aux tests OAuth2 ; aucun secret serveur n'est nécessaire pour relayer le token de l'utilisateur.
 
+## 7. Résultats de l'application
+
+Le frontend utilise Angular 17.3.12 avec des modules, TypeScript 5.4.5 et Bootstrap 5.3.8. La compilation et l'affichage initial ont été vérifiés sous Node 20.20 et Chrome. Aucune dépendance de test n'est ajoutée.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).

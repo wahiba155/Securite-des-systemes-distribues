@@ -1,0 +1,17 @@
+<header class="topbar">
+  <nav class="container app-nav" aria-label="Navigation principale">
+    <a class="brand" routerLink="/"><span class="brand-mark">e.</span><span>ecom <small>TP Sécurité</small></span></a>
+    <div class="nav-links"><a routerLink="/">Accueil</a></div>
+    <span class="context-label">Spring Boot · Angular · Keycloak</span>
+  </nav>
+</header>
+<main class="container py-5">
+  <section class="welcome">
+    <p class="eyebrow">SÉCURITÉ DES SYSTÈMES DISTRIBUÉS</p>
+    <h1>Microservices sécurisés.</h1>
+    <p class="lead">Un catalogue, des commandes et une identité centralisée avec Keycloak.</p>
+    <div class="architecture-note">Angular <span>→</span> API REST <span>→</span> OpenFeign <small>OAuth2 · OpenID Connect · JWT</small></div>
+  </section>
+  <router-outlet></router-outlet>
+</main>
+<footer class="container app-footer">Activité pratique · Spring Boot, Angular et Keycloak <span>Environnement local de TP</span></footer>
