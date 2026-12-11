@@ -1,0 +1,16 @@
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+*.local.*
+**/src/test/
+**/*.spec.ts
+postman/
+Thumbs.db
+.DS_Store
