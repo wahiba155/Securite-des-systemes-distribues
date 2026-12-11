@@ -66,6 +66,10 @@ L'Access Token autorise l'accès aux API ; le Refresh Token permet d'en obtenir 
 
 Contrôles complémentaires au terminal : `expires_in` passe bien de 300 à 120 secondes ; un Refresh Token déjà utilisé est refusé (`400 invalid_grant`). Avec une durée maximale SSO temporairement limitée à 10 secondes, Keycloak limite le Refresh Token à 10 secondes et refuse le renouvellement après 12 secondes. La durée finale a ensuite été remise à 1 heure.
 
+## 6. Partie 2 : Sécurisation de l'architecture microservices
+
+Inventory Service expose `GET /api/products` et `GET /api/products/{id}`. L'entité `Product` contient `id`, `name`, `price` et `quantity`. Un `CommandLineRunner` insère Computer, Printer et Smart Phone dans H2 avec des UUID stables. La récupération des trois produits et d'un produit par UUID a été vérifiée sur le service démarré.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
