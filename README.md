@@ -92,6 +92,19 @@ Order Service gère `Order` (`id`, `date`, `state`, `productItems`) et `ProductI
 
 Les refus d'Order ont été capturés dans Postman : [sans authentification](screenshots/20-postman-orders-sans-token.png) et [sans rôle USER](screenshots/21-postman-orders-role-insuffisant.png).
 
+OpenFeign appelle Inventory pour enrichir les commandes avec les informations des produits. `FeignInterceptor` vérifie le type `JwtAuthenticationToken` et relaie le Bearer de l'utilisateur. Un cache limité à la requête évite de demander plusieurs fois le même produit : la liste des quatre commandes nécessite trois appels produits. Un contrôle réseau temporaire, qui transmettait les vraies réponses d'Inventory, a comparé l'empreinte SHA-256 du header entrant et des trois headers sortants : ils sont identiques. Aucun JWT n'est journalisé.
+
+La liste et le détail ont été vérifiés avec `user1`, dont les droits sont conservés jusqu'à Inventory.
+
+![Commandes enrichies par OpenFeign](screenshots/18-postman-orders-feign.png)
+![Détail d'une commande et produits distants](screenshots/19-postman-order-details-feign.png)
+
+En arrêtant réellement Inventory, Order répond 503 avec un message clair, sans produit inventé. Inventory a ensuite été relancé et les appels ont été vérifiés à nouveau.
+
+![Erreur réelle lorsque Inventory est indisponible](screenshots/22-postman-inventory-indisponible.png)
+
+Comme dans la solution finale de la troisième vidéo, il n'y a pas d'appel réseau au démarrage d'Order : les UUID des données initiales sont connus. Le Service Account sert ici aux tests OAuth2 ; aucun secret serveur n'est nécessaire pour relayer le token de l'utilisateur.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
