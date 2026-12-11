@@ -109,6 +109,18 @@ Comme dans la solution finale de la troisième vidéo, il n'y a pas d'appel rés
 
 Le frontend utilise Angular 17.3.12 avec des modules, TypeScript 5.4.5 et Bootstrap 5.3.8. La compilation et l'affichage initial ont été vérifiés sous Node 20.20 et Chrome. Aucune dépendance de test n'est ajoutée.
 
+`keycloak-angular 15.1.0` accepte Angular 17 et `keycloak-js 19.0.3` dans ses dépendances compatibles. Cette combinaison a été vérifiée avec le serveur Keycloak 19.0.3. L'initialisation utilise `APP_INITIALIZER` et `check-sso`, avec la page de retour SSO silencieuse. Le navigateur a bien utilisé Authorization Code et PKCE `S256`.
+
+La connexion reste sur le formulaire Keycloak, sans formulaire d'authentification développé dans Angular.
+
+![Connexion Keycloak de l'application](screenshots/23-angular-login.png)
+
+Les deux comptes ont été testés. Le profil et les rôles s'affichent après connexion ; Logout termine la session et ramène à l'accueil. Les jetons restent en mémoire dans l'adaptateur, pas dans le stockage persistant du navigateur.
+
+![Session de user1](screenshots/24-angular-user.png)
+![Session de user2 administrateur](screenshots/28-angular-admin.png)
+![Retour après déconnexion](screenshots/30-angular-logout.png)
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
