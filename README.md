@@ -185,13 +185,9 @@ Pour compiler le frontend : `npm.cmd run build`. Les compilations Maven et Angul
 
 Les adaptations par rapport au dépôt du professeur restent limitées : UUID stables au lieu de `P01/P02/P03`, trois états demandés (sans `EXECUTED`), DTO pour les commandes, audience JWT vérifiée, CORS restreint et H2 réservé au profil local. Les packages utilisent `ma.enset` et `repository` plutôt que la faute `repsoitories`. Les clients OAuth2 sont séparés. Les dépendances Config, Eureka et Swagger ainsi que le composant Customers de démonstration ne sont pas ajoutés, car ils ne sont pas nécessaires à l'énoncé.
 
+La validation finale comprend une reconstruction depuis une copie isolée des seules sources nettoyées, puis les parcours des deux utilisateurs sur le frontend compilé. Le dépôt ne conserve ni tests temporaires, ni scripts de vérification, ni collection Postman, ni secrets, ni dossiers `node_modules`, `target` ou `dist`. Les dépendances et fichiers générés seront recréés par les commandes ci-dessus. Les preuves conservées sont les captures et les résultats présentés dans ce README.
+
 ## 9. Conclusion
 
 Ce TP met en pratique l'authentification centralisée, la validation des JWT et les autorisations selon les rôles. Il montre comment conserver l'identité de l'utilisateur lors d'un appel entre deux microservices, sans partager de secret avec Angular.
 
-## 10. Références
-
-- [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
-- Vidéos : [Keycloak](https://www.youtube.com/watch?v=GkdfhMiok3c), [Spring et Angular](https://www.youtube.com/watch?v=33B_nQgQaSs), [OpenFeign sécurisé](https://www.youtube.com/watch?v=YQRYMKbfJTA). Les trois transcriptions ont été lues intégralement avant le développement.
-- Dépôts complémentaires consultés : [Yousef ELHAID](https://github.com/ELHAIDYousef/spring-angular-keycloak-oauth2-oidc) et [Zouhari](https://github.com/zouharidyaeerrahmane/Securite-des-systemes-distribues-Oauth2-OIDC-Keycloak). Aucune capture ni copie intégrale de ces projets n'est utilisée. Aucune licence de redistribution n'a été trouvée dans ces dépôts ; le code de cette réalisation est écrit pour le TP.
-- Compatibilité : [Angular et Node/TypeScript](https://angular.dev/reference/versions), [dépendances de keycloak-angular 15.1.0](https://github.com/mauriciovigolo/keycloak-angular/blob/v15.1.0/projects/keycloak-angular/package.json). Les scripts Maven Wrapper générés conservent leurs notices et leur [licence Apache 2.0](.mvn/wrapper/LICENSE).

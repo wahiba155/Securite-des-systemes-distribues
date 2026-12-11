@@ -6,6 +6,10 @@
 .vscode/
 *.iml
 *.log
+*.pid
+*.clixml
+*.tsbuildinfo
+.local/
 .env
 .env.*
 *.local.*

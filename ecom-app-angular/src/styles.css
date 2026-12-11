@@ -9,7 +9,6 @@ a { color: var(--teal); }
 .nav-links { display: flex; gap: 28px; }
 .nav-links a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600; padding: 12px 0; border-bottom: 2px solid transparent; }
 .nav-links a.active { color: var(--teal); border-color: var(--teal); }
-.context-label { margin-left: auto; color: var(--muted); font-size: 12px; }
 .session-box { display: flex; gap: 20px; align-items: center; margin-left: auto; }
 .identity { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .identity strong { margin-right: 6px; }
@@ -52,5 +51,12 @@ h1 { font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: -.035e
 .product-reference { display: block; margin-top: 7px; }
 .table tfoot th, .table tfoot td { background: var(--ink); color: white; padding: 22px 24px; font-size: 14px; font-weight: 600; border: 0; }
 .empty-state { color: var(--muted); padding: 24px; }
-@media (max-width: 767px) { .app-nav { gap: 18px; } .context-label { display: none; } .welcome { padding: 28px; margin-top: 0; } }
-@media (max-width: 767px) { .session-box { gap: 10px; } .page-heading { flex-direction: column; } .identity strong { margin-right: 0; } .table tbody td, .table thead th { padding: 16px; } .uuid { overflow-wrap: anywhere; min-width: 150px; } }
+@media (max-width: 767px) {
+  .app-nav { gap: 18px; }
+  .welcome { padding: 28px; margin-top: 0; }
+  .session-box { gap: 10px; }
+  .page-heading { flex-direction: column; }
+  .identity strong { margin-right: 0; }
+  .table tbody td, .table thead th { padding: 16px; }
+  .uuid { overflow-wrap: anywhere; min-width: 150px; }
+}
