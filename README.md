@@ -88,6 +88,10 @@ Les contrôles supplémentaires refusent également un JWT signé sans l'audienc
 
 Order Service gère `Order` (`id`, `date`, `state`, `productItems`) et `ProductItem` (`id`, `productId`, `price`, `quantity`, `order`). La table s'appelle `orders`, pour éviter le mot réservé SQL `order`. Les états sont `PENDING`, `CONFIRMED` et `CANCELED`. Quatre commandes sont initialisées ; tous leurs UUID de produit correspondent à ceux vérifiés dans Inventory. Les réponses passent par des DTO simples pour éviter les cycles de sérialisation JPA.
 
+`GET /api/orders` et `GET /api/orders/{id}` nécessitent `USER`. Order applique les mêmes vérifications JWT, CORS et sessions qu'Inventory. Les contrôles ont confirmé 200 avec `user1`, 401 sans token ou avec un token invalide et 404 pour une commande absente. Un compte de vérification sans rôle applicatif a obtenu 403, puis a été supprimé.
+
+Les refus d'Order ont été capturés dans Postman : [sans authentification](screenshots/20-postman-orders-sans-token.png) et [sans rôle USER](screenshots/21-postman-orders-role-insuffisant.png).
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
