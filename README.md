@@ -31,6 +31,13 @@ Les clients applicatifs sont distincts. Leurs paramètres sont visibles dans les
 
 ![Clients du realm](screenshots/03-keycloak-clients.png)
 
+`user1` possède `USER` ; `user2` possède `USER` et `ADMIN`. Le compte de service possède seulement `USER`. Les mots de passe locaux ont été définis hors du dépôt et ne sont pas exportés. Après un nouvel import, il faut les définir dans **Users → Credentials**, avec **Temporary** désactivé. Le rôle `ADMIN` de l'application ne donne pas accès à l'administration de Keycloak.
+
+![Utilisateurs](screenshots/04-keycloak-users.png)
+![Rôles du realm](screenshots/05-keycloak-roles.png)
+
+Les affectations ont été vérifiées dans la console : [user1](screenshots/06-keycloak-user1-roles.png) et [user2](screenshots/07-keycloak-user2-roles.png).
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).

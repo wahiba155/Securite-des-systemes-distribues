@@ -9,6 +9,38 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {"name": "USER", "description": "Consulter les commandes et un produit"},
+      {"name": "ADMIN", "description": "Consulter le catalogue complet"}
+    ]
+  },
+  "users": [
+    {
+      "username": "user1",
+      "enabled": true,
+      "firstName": "Utilisateur",
+      "lastName": "Un",
+      "email": "user1@example.invalid",
+      "requiredActions": [],
+      "realmRoles": ["USER"]
+    },
+    {
+      "username": "user2",
+      "enabled": true,
+      "firstName": "Utilisateur",
+      "lastName": "Deux",
+      "email": "user2@example.invalid",
+      "requiredActions": [],
+      "realmRoles": ["USER", "ADMIN"]
+    },
+    {
+      "username": "service-account-ecom-service",
+      "enabled": true,
+      "serviceAccountClientId": "ecom-service",
+      "realmRoles": ["USER"]
+    }
+  ],
   "clients": [
     {
       "clientId": "ecom-client-ang",
