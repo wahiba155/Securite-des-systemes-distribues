@@ -7,6 +7,9 @@ import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { SessionService } from './security/session.service';
+import { ProductsComponent } from './ui/products/products.component';
+import { OrdersComponent } from './ui/orders/orders.component';
+import { OrderDetailsComponent } from './ui/order-details/order-details.component';
 
 registerLocaleData(localeFr);
 
@@ -15,7 +18,7 @@ function initializeSession(session: SessionService): () => Promise<void> {
 }
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, ProductsComponent, OrdersComponent, OrderDetailsComponent],
   imports: [BrowserModule, HttpClientModule, KeycloakAngularModule, AppRoutingModule],
   providers: [
     { provide: LOCALE_ID, useValue: 'fr-FR' },

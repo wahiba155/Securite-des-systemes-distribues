@@ -121,6 +121,22 @@ Les deux comptes ont été testés. Le profil et les rôles s'affichent après c
 ![Session de user2 administrateur](screenshots/28-angular-admin.png)
 ![Retour après déconnexion](screenshots/30-angular-logout.png)
 
+Les routes sont protégées par `AuthGuard`. `user1` voit les commandes et leurs détails ; `user2` voit également le catalogue. Le menu Produits est masqué pour `USER`, et l'accès direct à `/products` est refusé sans envoyer de requête au catalogue. Les mêmes règles restent appliquées côté backend.
+
+Le catalogue affiche les données réelles d'Inventory. La liste des commandes et le détail utilisent les réponses d'Order, enrichies par OpenFeign. Le calcul des montants affichés a été comparé aux valeurs de l'API.
+
+![Produits avec user2](screenshots/25-angular-products.png)
+![Commandes avec user1](screenshots/26-angular-orders.png)
+![Détail et total d'une commande](screenshots/27-angular-order-details.png)
+
+L'interface refuse une route non autorisée sans se substituer à la sécurité du backend.
+
+![Route Produits refusée pour user1](screenshots/29-angular-acces-refuse.png)
+
+L'intercepteur fourni par `keycloak-angular` ajoute le Bearer uniquement aux requêtes GET vers les deux API autorisées. Il renouvelle le token lorsqu'il reste moins de 20 secondes. Un essai avec un Access Token Angular temporairement limité à 30 secondes a confirmé un renouvellement `refresh_token` HTTP 200 et l'envoi du nouveau Bearer sur la requête suivante. Le réglage a ensuite été supprimé pour revenir aux 120 secondes du realm. Un appel du même `HttpClient` au véritable endpoint de découverte Keycloak n'envoyait aucun header Authorization.
+
+Les deux parcours utilisateur, les déconnexions et l'affichage à 390 pixels de large ont été vérifiés dans Chrome, sans erreur JavaScript. Les chargements et les erreurs des API sont affichés explicitement, sans données de remplacement.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).

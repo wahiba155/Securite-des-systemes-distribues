@@ -1,0 +1,24 @@
+<section aria-labelledby="orders-heading">
+  <div class="page-heading">
+    <div><p class="eyebrow">ORDER SERVICE</p><h1 id="orders-heading">Commandes</h1><p class="page-description">Consultez les commandes et les produits qui leur sont associés.</p></div>
+    <span class="access-label">Consultation USER</span>
+  </div>
+  <p role="status" *ngIf="loading">Chargement des commandes…</p>
+  <div class="alert alert-danger" role="alert" *ngIf="error">{{ error }} <button class="btn btn-sm btn-outline-danger ms-3" (click)="load()">Réessayer</button></div>
+  <div class="data-panel" *ngIf="!loading && !error">
+    <div class="panel-heading"><strong>Liste des commandes</strong><span>{{ orders.length }} commandes</span></div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Référence</th><th scope="col">Date</th><th scope="col">État</th><th scope="col" class="text-center">Lignes</th><th scope="col" class="text-end">Montant (MAD)</th><th scope="col"><span class="visually-hidden">Consulter</span></th></tr></thead>
+        <tbody><tr *ngFor="let order of orders">
+          <td class="uuid">{{ order.id }}</td><td>{{ order.date | date:'dd/MM/yyyy' }}</td>
+          <td><span class="state-badge" [class.confirmed]="order.state === 'CONFIRMED'" [class.canceled]="order.state === 'CANCELED'">{{ order.state }}</span></td>
+          <td class="text-center">{{ order.productItems.length }}</td><td class="text-end tabular">{{ total(order) | number:'1.2-2' }}</td>
+          <td class="text-end"><a class="btn btn-outline-secondary btn-sm" [routerLink]="['/order-details', order.id]">Détails <span aria-hidden="true">→</span></a></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p class="empty-state" *ngIf="!orders.length">Aucune commande enregistrée.</p>
+    <div class="panel-footnote">Order Service · Informations produits obtenues auprès d'Inventory avec OpenFeign</div>
+  </div>
+</section>

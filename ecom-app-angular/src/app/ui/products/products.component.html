@@ -1,0 +1,19 @@
+<section aria-labelledby="products-heading">
+  <div class="page-heading">
+    <div><p class="eyebrow">INVENTORY SERVICE</p><h1 id="products-heading">Produits</h1><p class="page-description">Le catalogue et les quantités disponibles en stock.</p></div>
+    <span class="access-label">Consultation ADMIN</span>
+  </div>
+  <p role="status" *ngIf="loading">Chargement du catalogue…</p>
+  <div class="alert alert-danger" role="alert" *ngIf="error">{{ error }} <button class="btn btn-sm btn-outline-danger ms-3" (click)="load()">Réessayer</button></div>
+  <div class="data-panel" *ngIf="!loading && !error">
+    <div class="panel-heading"><strong>Catalogue des produits</strong><span>{{ products.length }} produits</span></div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Référence</th><th scope="col">Produit</th><th scope="col" class="text-end">Prix (MAD)</th><th scope="col" class="text-end">Quantité en stock</th></tr></thead>
+        <tbody><tr *ngFor="let product of products"><td class="uuid">{{ product.id }}</td><td class="fw-semibold">{{ product.name }}</td><td class="text-end tabular">{{ product.price | number:'1.2-2' }}</td><td class="text-end"><span class="quantity">{{ product.quantity }} unités</span></td></tr></tbody>
+      </table>
+    </div>
+    <p class="empty-state" *ngIf="!products.length">Aucun produit enregistré.</p>
+    <div class="panel-footnote">Données chargées depuis Inventory · Accès contrôlé par JWT</div>
+  </div>
+</section>

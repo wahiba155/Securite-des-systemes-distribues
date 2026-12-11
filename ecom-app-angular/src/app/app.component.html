@@ -1,7 +1,11 @@
 <header class="topbar">
   <nav class="container app-nav" aria-label="Navigation principale">
     <a class="brand" routerLink="/"><span class="brand-mark">e.</span><span>ecom <small>TP Sécurité</small></span></a>
-    <div class="nav-links"><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Accueil</a></div>
+    <div class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Accueil</a>
+      <a routerLink="/products" routerLinkActive="active" *ngIf="session.hasRole('ADMIN')">Produits</a>
+      <a routerLink="/orders" routerLinkActive="active" *ngIf="session.hasRole('USER')">Commandes</a>
+    </div>
     <div class="session-box" *ngIf="session.authenticated; else loginButton">
       <div class="identity"><strong>{{ session.profile?.username }}</strong><span class="role-tag" *ngIf="session.hasRole('USER')">USER</span><span class="role-tag admin" *ngIf="session.hasRole('ADMIN')">ADMIN</span></div>
       <button class="btn btn-outline-secondary" (click)="logout()">Logout</button>
@@ -18,6 +22,10 @@
     <p class="lead">Un catalogue, des commandes et une identité centralisée avec Keycloak.</p>
     <p class="text-secondary" *ngIf="!session.authenticated">Connectez-vous avec votre compte pour accéder aux ressources autorisées.</p>
     <p class="text-secondary" *ngIf="session.authenticated">Session ouverte pour <strong>{{ session.profile?.username }}</strong>. Les permissions sont contrôlées dans Angular et dans les API.</p>
+    <div class="d-flex gap-3 mt-4" *ngIf="session.authenticated">
+      <a class="btn btn-primary" routerLink="/orders" *ngIf="session.hasRole('USER')">Consulter les commandes</a>
+      <a class="btn btn-outline-secondary" routerLink="/products" *ngIf="session.hasRole('ADMIN')">Voir les produits</a>
+    </div>
     <div class="architecture-note">Angular <span>→</span> API REST <span>→</span> OpenFeign <small>OAuth2 · OpenID Connect · JWT</small></div>
   </section>
   <router-outlet></router-outlet>
