@@ -84,6 +84,10 @@ Postman confirme la liste avec `user2` et le détail avec `user1`.
 
 Les refus ont aussi été vérifiés : [401 sans token](screenshots/15-postman-sans-token.png), [401 avec un token invalide](screenshots/16-postman-token-invalide.png) et [403 pour user1 sur le catalogue](screenshots/17-postman-role-insuffisant.png). Au terminal, un produit absent donne 404, l'ID Token est refusé et une origine CORS étrangère est rejetée.
 
+Les contrôles supplémentaires refusent également un JWT signé sans l'audience attendue, un JWT altéré et un JWT réellement expiré. Le dernier essai tient compte de la tolérance d'horloge de 60 secondes de Spring Security.
+
+Order Service gère `Order` (`id`, `date`, `state`, `productItems`) et `ProductItem` (`id`, `productId`, `price`, `quantity`, `order`). La table s'appelle `orders`, pour éviter le mot réservé SQL `order`. Les états sont `PENDING`, `CONFIRMED` et `CANCELED`. Quatre commandes sont initialisées ; tous leurs UUID de produit correspondent à ceux vérifiés dans Inventory. Les réponses passent par des DTO simples pour éviter les cycles de sérialisation JPA.
+
 ## 10. Références
 
 - [Dépôt du professeur Mohamed Youssfi](https://github.com/mohamedYoussfi/spring-angular-keycloak-master-IIBDCC).
